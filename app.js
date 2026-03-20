@@ -737,9 +737,18 @@ function carouselLoadImage(file, slideIndex) {
       const fmt    = carouselGetFmt();
       const aspect = img.naturalWidth / img.naturalHeight;
 
-      // Fit to slide, cover (fill width or height)
-      let w = SLIDE_W, h = Math.round(SLIDE_W / aspect);
-      if (h > fmt.h) { h = fmt.h; w = Math.round(fmt.h * aspect); }
+      // Cover: scale so image fills the entire slide (no gaps, may overflow edges)
+      const slideAspect = SLIDE_W / fmt.h;
+      let w, h;
+      if (aspect > slideAspect) {
+        // Image wider than slide — match height, let width overflow
+        h = fmt.h;
+        w = Math.round(fmt.h * aspect);
+      } else {
+        // Image taller than slide — match width, let height overflow
+        w = SLIDE_W;
+        h = Math.round(SLIDE_W / aspect);
+      }
 
       // Center in target slide
       const x = slideIndex * SLIDE_W + Math.round((SLIDE_W - w) / 2);
@@ -832,25 +841,24 @@ function carouselUpdateRuler() {
    ============================================= */
 async function carouselExport() {
   if (!C.layers.length) return;
-  const btn  = document.getElementById('exportCarousel');
-  const prog = document.getElementById('carouselProgress');
+  const btn    = document.getElementById('exportCarousel');
+  const prog   = document.getElementById('carouselProgress');
   btn.disabled = true;
   try {
-    const zip    = new JSZip();
     const sorted = [...C.layers].sort((a, b) => a.zIndex - b.zIndex);
     const fmt    = carouselGetFmt();
 
     for (let i = 0; i < C.slideCount; i++) {
-      prog.textContent = `Rendering slide ${i + 1} of ${C.slideCount}…`;
-      const blob = await carouselRenderSlideToBlob(i, sorted, fmt);
-      zip.file(`slide_${String(i + 1).padStart(2, '0')}.${C.exportFormat === 'png' ? 'png' : 'jpg'}`, blob);
+      prog.textContent = `Saving slide ${i + 1} of ${C.slideCount}…`;
+      const blob     = await carouselRenderSlideToBlob(i, sorted, fmt);
+      const filename = `slide_${String(i + 1).padStart(2, '0')}.png`;
+      saveAs(blob, filename);
+      // Small gap so browsers don't block multiple downloads
+      if (i < C.slideCount - 1) await new Promise(r => setTimeout(r, 400));
     }
 
-    prog.textContent = 'Building ZIP…';
-    const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
-    saveAs(zipBlob, 'seamless_carousel.zip');
     prog.textContent = '';
-    showToast(`${C.slideCount} slides exported!`);
+    showToast(`${C.slideCount} slide${C.slideCount > 1 ? 's' : ''} saved!`);
   } catch (err) {
     prog.textContent = '';
     showToast('Export failed: ' + err.message);
@@ -884,8 +892,7 @@ function carouselRenderSlideToBlob(slideIndex, sortedLayers, fmt) {
       ctx.drawImage(layer.img, drawX, drawY, layer.w, layer.h);
     }
 
-    const mime = C.exportFormat === 'png' ? 'image/png' : 'image/jpeg';
-    canvas.toBlob(b => b ? resolve(b) : reject(new Error('toBlob failed')), mime, 0.97);
+    canvas.toBlob(b => b ? resolve(b) : reject(new Error('toBlob failed')), 'image/png');
   });
 }
 
@@ -945,11 +952,6 @@ function carouselSetup() {
     });
   });
   document.querySelector(`.c-preset[data-color="${C.bgColor}"]`)?.classList.add('active');
-
-  // Export format
-  document.getElementById('carouselExportFormat').addEventListener('change', e => {
-    C.exportFormat = e.target.value;
-  });
 
   // Add photos button
   const fileInput = document.getElementById('carouselFileInput');
