@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IG Carousel Builder</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="1" y="1" width="26" height="26" rx="7" stroke="url(#g)" stroke-width="2"/>
+          <circle cx="14" cy="14" r="6" stroke="url(#g)" stroke-width="2"/>
+          <circle cx="20.5" cy="7.5" r="1.5" fill="url(#g)"/>
+          <defs>
+            <linearGradient id="g" x1="1" y1="1" x2="27" y2="27" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#f09433"/>
+              <stop offset="0.25" stop-color="#e6683c"/>
+              <stop offset="0.5" stop-color="#dc2743"/>
+              <stop offset="0.75" stop-color="#cc2366"/>
+              <stop offset="1" stop-color="#bc1888"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div>
+        <h1>IG Carousel Builder</h1>
+        <p class="subtitle">Add seamless borders · Export full quality · No uploads</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- CONTROLS -->
+    <section id="controls">
+      <div class="control-group">
+        <label for="borderSize">
+          Border Size
+          <span class="value-badge" id="borderSizeValue">40px</span>
+        </label>
+        <input type="range" id="borderSize" min="0" max="300" value="40">
+      </div>
+
+      <div class="control-group">
+        <label for="borderColor">Border Color</label>
+        <div class="color-row">
+          <input type="color" id="borderColor" value="#ffffff">
+          <div class="color-presets">
+            <button class="preset" data-color="#ffffff" style="background:#ffffff;" title="White"></button>
+            <button class="preset" data-color="#000000" style="background:#000000;" title="Black"></button>
+            <button class="preset" data-color="#f5f0eb" style="background:#f5f0eb;" title="Cream"></button>
+            <button class="preset" data-color="#1a1a2e" style="background:#1a1a2e;" title="Navy"></button>
+            <button class="preset" data-color="#e8d5c4" style="background:#e8d5c4;" title="Tan"></button>
+            <button class="preset" data-color="#2d4a3e" style="background:#2d4a3e;" title="Forest"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label for="borderStyle">Border Fill</label>
+        <select id="borderStyle">
+          <option value="solid">Solid Color</option>
+          <option value="gradient-v">Gradient (Top → Bottom)</option>
+          <option value="gradient-h">Gradient (Left → Right)</option>
+        </select>
+      </div>
+
+      <div class="control-group" id="color2Group" style="display:none;">
+        <label for="borderColor2">Gradient End Color</label>
+        <input type="color" id="borderColor2" value="#000000">
+      </div>
+
+      <div class="control-group">
+        <label for="exportFormat">Export Format</label>
+        <select id="exportFormat">
+          <option value="jpeg">JPEG — Smaller file</option>
+          <option value="png">PNG — Lossless</option>
+        </select>
+      </div>
+
+      <div class="control-actions">
+        <button id="downloadAll" class="btn-primary" disabled>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 12l-4-4h2.5V2h3v6H12L8 12z"/><rect x="2" y="13" width="12" height="1.5" rx="0.75"/></svg>
+          Download All (ZIP)
+        </button>
+        <span id="exportProgress" class="progress-text"></span>
+      </div>
+    </section>
+
+    <!-- DROP ZONE -->
+    <section id="dropZone">
+      <div id="dropInner">
+        <svg class="drop-icon" width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <path d="M24 8v24M14 22l10-14 10 14" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8 36h32" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <p class="drop-title">Drop photos here</p>
+        <p class="drop-sub">or <button id="browseBtn" class="link-btn">browse files</button></p>
+        <p class="drop-hint">JPG, PNG, HEIC, WebP — any size</p>
+        <input type="file" id="fileInput" multiple accept="image/*" hidden>
+      </div>
+    </section>
+
+    <!-- IMAGE GRID -->
+    <section id="imageGrid"></section>
+
+    <!-- EMPTY STATE (shown when no images) -->
+    <div id="emptyState" style="display:none;">
+      <p>No images yet — drop some photos above to get started.</p>
+    </div>
+
+  </main>
+
+  <footer>
+    <p>All processing happens in your browser. Your photos never leave your device.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
